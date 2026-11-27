@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo y Sugerencias</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #131b2e;
+      --surface-alt: #1a243d;
+      --border: #263352;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-text: #34d399;
+      --out-bg: rgba(239, 68, 68, 0.14);
+      --out-text: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-jump {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item.agotado {
+      opacity: 0.5;
+      background: #0e1422;
+    }
+
+    .item-info h2 {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .item-cat {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+    }
+
+    .item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .price {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.out {
+      background: var(--out-bg);
+      color: var(--out-text);
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.9rem;
+    }
+
+    .suggestion-panel {
+      margin-top: 28px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .suggestion-panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .suggestion-panel p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .suggestion-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      font-size: 0.83rem;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    .feedback.ok { color: var(--ok-text); }
+    .feedback.err { color: var(--out-text); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Productos Disponibles</h1>
+      <p class="subtitle">Consulta de existencias en tiempo real</p>
+    </div>
+    <a href="#buzon" class="btn-jump">Pedir producto</a>
+  </header>
+
+  <input type="search" id="search" class="search-box" placeholder="Buscar refresco, botana, dulce...">
+  <div class="filters" id="filters"></div>
+
+  <div id="status" class="status-msg">Sincronizando inventario...</div>
+  <main id="catalog"></main>
+
+  <section id="buzon" class="suggestion-panel">
+    <h2>¿Buscas algo que no tenemos?</h2>
+    <p>Escribe el producto que te gustaría encontrar aquí y lo tomaremos en cuenta para el próximo surtido.</p>
+    <form id="suggestionForm" class="suggestion-form">
+      <input type="text" id="productInput" class="search-box" style="margin-bottom:0;" maxlength="120" placeholder="Ej. Takis Fuego, agua mineral, galletas..." required>
+      <button type="submit" id="submitBtn" class="btn-submit">Enviar sugerencia</button>
+    </form>
+    <div id="feedback" class="feedback"></div>
+  </section>
+
+  <script>
+    const SHEET_ID = '1iUaaC8smJnnhS7mwJ3BIRQOIBhfE71fpkI9uof21ptQ';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe8BkvRzQK-HOjFJOodLb6CdxEOoMX1NDwzHG-15CuyLKyaAXIsf9WKLXmp2jCZs5r/exec';
+
+    const INVENTORY_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Inventario&headers=1&_=${Date.now()}`;
+
+    let inventario = [];
+    let categoriaActiva = 'Todos';
+    let ultimoEnvio = 0;
+
+    async function cargarInventario() {
+      const statusEl = document.getElementById('status');
+      try {
+        const res = await fetch(INVENTORY_URL);
+        if (!res.ok) throw new Error('Error de red');
+        const text = await res.text();
+        const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+
+        inventario = json.table.rows
+          .map(r => {
+            const nombre = r.c[0]?.v ? String(r.c[0].v).trim() : '';
+            const categoria = r.c[1]?.v ? String(r.c[1].v).trim() : 'General';
+            const precioRaw = r.c[2]?.f || r.c[2]?.v || '0';
+            const estadoRaw = r.c[3]?.v ? String(r.c[3].v).trim().toUpperCase() : 'DISPONIBLE';
+            return {
+              nombre,
+              categoria,
+              precio: formatearPrecio(precioRaw),
+              agotado: estadoRaw === 'AGOTADO'
+            };
+          })
+          .filter(item => item.nombre !== '');
+
+        if (inventario.length === 0) {
+          statusEl.textContent = 'No hay productos registrados en este momento.';
+          return;
+        }
+
+        statusEl.style.display = 'none';
+        renderFiltros();
+        renderCatalogo();
+      } catch (err) {
+        statusEl.textContent = 'No fue posible cargar el inventario. Verifica tu conexión o los permisos de la hoja.';
+      }
+    }
+
+    function formatearPrecio(valor) {
+      if (typeof valor === 'number') {
+        return `$${valor.toFixed(2)}`;
+      }
+      const limpio = String(valor).trim();
+      return limpio.startsWith('$') ? limpio : `$${limpio}`;
+    }
+
+    function renderFiltros() {
+      const categorias = ['Todos', ...new Set(inventario.map(i => i.categoria))];
+      const container = document.getElementById('filters');
+      container.innerHTML = categorias.map(cat =>
+        `<button type="button" class="chip ${cat === categoriaActiva ? 'active' : ''}" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`
+      ).join('');
+
+      container.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          categoriaActiva = btn.dataset.cat;
+          renderFiltros();
+          renderCatalogo();
+        });
+      });
+    }
+
+    function renderCatalogo() {
+      const query = document.getElementById('search').value.toLowerCase().trim();
+      const container = document.getElementById('catalog');
+
+      const filtrados = inventario
+        .filter(item => {
+          const coincideCat = categoriaActiva === 'Todos' || item.categoria === categoriaActiva;
+          const coincideTexto = item.nombre.toLowerCase().includes(query) || item.categoria.toLowerCase().includes(query);
+          return coincideCat && coincideTexto;
+        })
+        .sort((a, b) => Number(a.agotado) - Number(b.agotado));
+
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="status-msg">Ningún producto coincide con tu búsqueda.</div>';
+        return;
+      }
+
+      container.innerHTML = filtrados.map(item => `
+        <article class="item ${item.agotado ? 'agotado' : ''}">
+          <div class="item-info">
+            <h2>${escapeHTML(item.nombre)}</h2>
+            <div class="item-cat">${escapeHTML(item.categoria)}</div>
+          </div>
+          <div class="item-right">
+            <span class="price">${escapeHTML(item.precio)}</span>
+            <span class="badge ${item.agotado ? 'out' : 'ok'}">${item.agotado ? 'Agotado' : 'Disponible'}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    document.getElementById('search').addEventListener('input', renderCatalogo);
+
+    document.getElementById('suggestionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('productInput');
+      const btn = document.getElementById('submitBtn');
+      const feedback = document.getElementById('feedback');
+      const producto = input.value.trim();
+
+      if (!producto) return;
+
+      const ahora = Date.now();
+      if (ahora - ultimoEnvio < 15000) {
+        feedback.className = 'feedback err';
+        feedback.textContent = 'Espera unos segundos antes de enviar otra sugerencia.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      feedback.textContent = '';
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ producto })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'ok') {
+          ultimoEnvio = Date.now();
+          input.value = '';
+          feedback.className = 'feedback ok';
+          feedback.textContent = 'Sugerencia registrada correctamente. Gracias por tu aporte.';
+        } else {
+          throw new Error(result.message || 'Error en el servidor');
+        }
+      } catch (err) {
+        feedback.className = 'feedback err';
+        feedback.textContent = 'No se pudo enviar la sugerencia. Inténtalo de nuevo.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar sugerencia';
+      }
+    });
+
+    cargarInventario();
+  </script>
+</body>
+</html>
